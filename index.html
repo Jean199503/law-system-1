@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>⚖️ 律師事務所案件管理系統</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface2: #f0ede6;
+  --border: #e2ddd4;
+  --border2: #ccc8be;
+  --text: #1a1814;
+  --text2: #6b6560;
+  --text3: #9e9890;
+  --accent: #2c4a7c;
+  --accent-light: #e8eef8;
+  --accent-hover: #1e3560;
+  --green: #2d6a4f;
+  --green-bg: #e8f5ee;
+  --amber: #92501a;
+  --amber-bg: #fef3e2;
+  --red: #9b2335;
+  --red-bg: #fdeaed;
+  --blue: #1a4b8a;
+  --blue-bg: #e8f0fb;
+  --warn-bg: #fff8e1;
+  --warn: #7a5c00;
+  --shadow: 0 1px 4px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.04);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06);
+  --radius: 8px;
+  --radius-lg: 12px;
+  --serif: 'Noto Serif TC', serif;
+  --sans: 'Noto Sans TC', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { font-size: 15px; }
+body { font-family: var(--sans); background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* ── Layout ── */
+.shell { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* ── Header ── */
+.header {
+  background: var(--accent);
+  padding: 0 1.5rem;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky; top: 0; z-index: 40;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.header-brand { display: flex; align-items: center; gap: 10px; }
+.header-brand .logo { font-family: var(--serif); font-size: 1.1rem; color: #fff; font-weight: 600; letter-spacing: 0.02em; }
+.header-brand .sub { font-size: 0.72rem; color: rgba(255,255,255,0.6); letter-spacing: 0.05em; text-transform: uppercase; }
+.header-actions { display: flex; gap: 8px; }
+.hbtn { padding: 6px 14px; border-radius: var(--radius); border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.12); color: #fff; font-size: 0.8rem; cursor: pointer; font-family: var(--sans); transition: background 0.15s; }
+.hbtn:hover { background: rgba(255,255,255,0.22); }
+.hbtn.primary { background: rgba(255,255,255,0.95); color: var(--accent); border-color: transparent; font-weight: 500; }
+.hbtn.primary:hover { background: #fff; }
+
+/* ── Nav ── */
+.nav { background: var(--surface); border-bottom: 1px solid var(--border); display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav-tab { padding: 0 20px; height: 46px; display: flex; align-items: center; gap: 7px; font-size: 0.85rem; color: var(--text2); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: color 0.15s, border-color 0.15s; background: none; border-top: none; border-left: none; border-right: none; font-family: var(--sans); }
+.nav-tab:hover { color: var(--text); }
+.nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 500; }
+.nav-tab .icon { font-size: 1rem; }
+
+/* ── Main ── */
+.main { flex: 1; padding: 1.5rem; max-width: 1400px; margin: 0 auto; width: 100%; }
+
+/* ── Stats ── */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 1.25rem; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 0.875rem 1rem; }
+.stat-label { font-size: 0.72rem; color: var(--text3); margin-bottom: 4px; letter-spacing: 0.03em; }
+.stat-val { font-size: 1.3rem; font-weight: 500; color: var(--text); font-family: var(--serif); }
+.stat-val.green { color: var(--green); }
+.stat-val.amber { color: var(--amber); }
+.stat-val.red { color: var(--red); }
+.stat-val.blue { color: var(--blue); }
+
+/* ── Alert ── */
+.alert { background: var(--warn-bg); border: 1px solid #f0d060; border-radius: var(--radius); padding: 0.625rem 1rem; margin-bottom: 1rem; font-size: 0.82rem; color: var(--warn); line-height: 1.5; }
+
+/* ── Toolbar ── */
+.toolbar { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+.toolbar input, .toolbar select {
+  padding: 7px 11px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); font-size: 0.85rem; font-family: var(--sans);
+  min-height: 36px; flex: 1; min-width: 120px;
+}
+.toolbar input:focus, .toolbar select:focus { outline: none; border-color: var(--accent); }
+
+/* ── Table ── */
+.table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; table-layout: fixed; min-width: 900px; }
+th { padding: 10px 12px; text-align: left; font-weight: 500; font-size: 0.75rem; color: var(--text3); background: var(--surface2); border-bottom: 1px solid var(--border); white-space: nowrap; letter-spacing: 0.03em; }
+td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: var(--surface2); }
+
+/* ── Badges ── */
+.badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 20px; font-size: 0.72rem; font-weight: 500; white-space: nowrap; }
+.badge.active { background: var(--green-bg); color: var(--green); }
+.badge.urgent { background: var(--red-bg); color: var(--red); }
+.badge.closed { background: var(--surface2); color: var(--text3); }
+.badge.type { background: var(--blue-bg); color: var(--blue); }
+.badge.p-hot { background: #fde8e8; color: #8b1a1a; }
+.badge.p-warn { background: #fff0e0; color: #7a3e00; }
+.badge.p-ok { background: var(--green-bg); color: var(--green); }
+.badge.done { background: var(--surface2); color: var(--text3); }
+.badge.doing { background: var(--blue-bg); color: var(--blue); }
+.badge.pending { background: var(--surface2); color: var(--text2); }
+
+/* ── Action buttons ── */
+.act-row { display: flex; gap: 4px; }
+.abtn { padding: 4px 9px; border: 1px solid var(--border); border-radius: 6px; background: transparent; cursor: pointer; font-size: 0.75rem; color: var(--text2); font-family: var(--sans); transition: all 0.12s; }
+.abtn:hover { background: var(--surface2); border-color: var(--border2); color: var(--text); }
+.abtn.danger:hover { background: var(--red-bg); border-color: #f5b8c0; color: var(--red); }
+
+/* ── Cards (mobile) ── */
+.card-list { display: none; flex-direction: column; gap: 10px; }
+.case-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem; box-shadow: var(--shadow); }
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.card-name { font-weight: 500; font-size: 0.95rem; font-family: var(--serif); }
+.card-meta { font-size: 0.75rem; color: var(--text2); margin-top: 2px; }
+.card-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+.card-fees { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.78rem; margin-bottom: 10px; }
+.card-fees .fee { display: flex; flex-direction: column; gap: 1px; }
+.card-fees .fee-label { font-size: 0.7rem; color: var(--text3); }
+.card-actions { display: flex; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border); }
+.card-actions .abtn { flex: 1; text-align: center; padding: 7px 4px; font-size: 0.8rem; }
+
+/* ── Todo cards ── */
+.todo-group { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); margin-bottom: 10px; overflow: hidden; box-shadow: var(--shadow); }
+.todo-group-header { padding: 0.75rem 1rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); background: var(--surface2); }
+.todo-group-name { font-weight: 500; font-size: 0.88rem; cursor: pointer; color: var(--accent); }
+.todo-group-meta { font-size: 0.75rem; color: var(--text3); }
+.todo-item-row { display: flex; align-items: center; gap: 10px; padding: 9px 1rem; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+.todo-item-row:last-child { border-bottom: none; }
+.todo-item-row input[type=checkbox] { width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; accent-color: var(--accent); }
+.todo-item-row .done-text { text-decoration: line-through; color: var(--text3); }
+
+/* ── Court ── */
+.court-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 1rem; box-shadow: var(--shadow); }
+.court-section h3 { font-size: 0.82rem; color: var(--text3); font-weight: 500; margin-bottom: 10px; letter-spacing: 0.04em; text-transform: uppercase; }
+.court-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; flex-wrap: wrap; }
+.court-row:last-child { border-bottom: none; }
+.days-pill { padding: 2px 9px; border-radius: 20px; font-size: 0.72rem; font-weight: 500; }
+.days-today { background: var(--green-bg); color: var(--green); }
+.days-soon { background: var(--red-bg); color: var(--red); }
+.days-normal { background: var(--blue-bg); color: var(--blue); }
+.days-past { background: var(--surface2); color: var(--text3); }
+
+/* ── Empty ── */
+.empty { text-align: center; padding: 4rem 1rem; color: var(--text3); font-size: 0.9rem; }
+.empty .eicon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+
+/* ── Chips ── */
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1rem; }
+.chip { padding: 5px 14px; border-radius: 20px; font-size: 0.78rem; cursor: pointer; border: 1px solid var(--border2); background: transparent; color: var(--text2); font-family: var(--sans); transition: all 0.12s; }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ── Modal ── */
+.overlay { position: fixed; inset: 0; background: rgba(20,18,14,0.55); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 1rem; backdrop-filter: blur(2px); }
+.modal { background: var(--surface); border-radius: var(--radius-lg); width: 100%; max-width: 700px; max-height: 92vh; overflow-y: auto; box-shadow: var(--shadow-lg); }
+.modal-head { padding: 1.25rem 1.5rem 0; display: flex; justify-content: space-between; align-items: center; }
+.modal-head h3 { font-family: var(--serif); font-size: 1.05rem; font-weight: 600; }
+.modal-close { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: transparent; cursor: pointer; font-size: 1rem; color: var(--text2); display: flex; align-items: center; justify-content: center; }
+.modal-close:hover { background: var(--surface2); }
+.modal-body { padding: 1.25rem 1.5rem 1.5rem; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field.span2 { grid-column: 1 / 3; }
+.field label { font-size: 0.75rem; color: var(--text2); font-weight: 500; letter-spacing: 0.02em; }
+.field input, .field select, .field textarea {
+  padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); font-size: 0.875rem; font-family: var(--sans);
+  min-height: 38px; transition: border-color 0.15s;
+}
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(44,74,124,0.08); }
+.field textarea { resize: vertical; min-height: 72px; }
+.sep { font-size: 0.78rem; font-weight: 500; color: var(--text3); padding: 12px 0 8px; border-top: 1px solid var(--border); margin-top: 8px; letter-spacing: 0.04em; text-transform: uppercase; }
+.list-rows { list-style: none; }
+.list-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 0.85rem; border-bottom: 1px solid var(--border); }
+.list-row:last-child { border-bottom: none; }
+.list-row .tag { background: var(--blue-bg); color: var(--blue); padding: 2px 8px; border-radius: 20px; font-size: 0.75rem; }
+.add-row { display: flex; gap: 6px; margin-top: 8px; }
+.add-row input { flex: 1; padding: 7px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font-size: 0.85rem; font-family: var(--sans); }
+.add-row input:focus { outline: none; border-color: var(--accent); }
+.modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding-top: 1rem; border-top: 1px solid var(--border); margin-top: 0.5rem; }
+
+/* ── Buttons ── */
+.btn { padding: 8px 18px; border-radius: var(--radius); border: 1px solid var(--border2); background: var(--surface); color: var(--text); font-size: 0.85rem; cursor: pointer; font-family: var(--sans); transition: all 0.12s; font-weight: 500; min-height: 36px; }
+.btn:hover { background: var(--surface2); }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn.primary:hover { background: var(--accent-hover); }
+.btn.sm { padding: 6px 12px; font-size: 0.78rem; min-height: 30px; }
+
+/* ── Detail tabs ── */
+.dtabs { display: flex; gap: 4px; margin-bottom: 1rem; flex-wrap: wrap; }
+.dtab { padding: 6px 14px; border-radius: var(--radius); font-size: 0.82rem; cursor: pointer; background: transparent; border: 1px solid transparent; color: var(--text2); font-family: var(--sans); }
+.dtab:hover { background: var(--surface2); }
+.dtab.active { background: var(--surface2); border-color: var(--border2); color: var(--text); font-weight: 500; }
+.drow { padding: 8px 0; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: 120px 1fr; gap: 8px; }
+.drow:last-child { border-bottom: none; }
+.dlbl { font-size: 0.75rem; color: var(--text3); padding-top: 1px; }
+.dval { font-size: 0.875rem; word-break: break-word; }
+
+/* ── Bottom nav ── */
+.bnav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); z-index: 50; padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -2px 12px rgba(0,0,0,0.08); }
+.bnav-inner { display: flex; }
+.bnav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 9px 4px 7px; cursor: pointer; border: none; background: transparent; color: var(--text3); font-size: 0.68rem; gap: 3px; font-family: var(--sans); }
+.bnav-btn.active { color: var(--accent); }
+.bnav-btn svg { width: 22px; height: 22px; }
+
+/* ── Page title ── */
+.page-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.25rem; gap: 10px; flex-wrap: wrap; }
+.page-head-left h2 { font-family: var(--serif); font-size: 1.2rem; font-weight: 600; color: var(--text); }
+.page-head-left p { font-size: 0.78rem; color: var(--text3); margin-top: 3px; }
+.page-head-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+@media (max-width: 639px) {
+  .header { padding: 0 1rem; }
+  .main { padding: 1rem 0.875rem 5.5rem; }
+  .bnav { display: block; }
+  .nav { display: none; }
+  .table-wrap { display: none; }
+  .card-list { display: flex; }
+  .form-grid { grid-template-columns: 1fr; }
+  .field.span2 { grid-column: 1; }
+  .modal { border-radius: 16px 16px 0 0; max-height: 94vh; }
+  .overlay { align-items: flex-end; padding: 0; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .page-head-right .btn:not(.primary) { display: none; }
+  .hbtn:not(.primary) { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="header">
+    <div class="header-brand">
+      <div>
+        <div class="logo">⚖️ 案件管理系統</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="hbtn" onclick="exportCSV()">匯出 CSV</button>
+      <button class="hbtn primary" onclick="openForm(null)">＋ 新增案件</button>
+    </div>
+  </header>
+
+  <nav class="nav" id="desknav">
+    <button class="nav-tab active" id="nt0" onclick="switchPage('cases')"><span class="icon">📁</span>案件清單</button>
+    <button class="nav-tab" id="nt1" onclick="switchPage('todos')"><span class="icon">✅</span>待辦總覽</button>
+    <button class="nav-tab" id="nt2" onclick="switchPage('courts')"><span class="icon">📅</span>開庭行事曆</button>
+  </nav>
+
+  <main class="main" id="main"></main>
+</div>
+
+<!-- Bottom nav -->
+<div class="bnav">
+  <div class="bnav-inner">
+    <button class="bnav-btn active" id="bn0" onclick="switchPage('cases')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>案件
+    </button>
+    <button class="bnav-btn" id="bn1" onclick="switchPage('todos')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>待辦
+    </button>
+    <button class="bnav-btn" id="bn2" onclick="switchPage('courts')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>開庭
+    </button>
+    <button class="bnav-btn" id="bn3" onclick="openForm(null)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>新增
+    </button>
+  </div>
+</div>
+
+<!-- Modal container -->
+<div id="modal-root"></div>
+
+<script>
+const SK = 'lawfirm_v3';
+const CASE_TYPES = ['民事','刑事','行政','家事','智財','勞動','商事','其他'];
+const PRIORITIES = ['🔴 超緊急','🟠 緊急','🟢 普通'];
+const STATUS_LABELS = { active:'進行中', closed:'結案', urgent:'緊急' };
+const TODO_STATUS_LABELS = { pending:'待處理', doing:'進行中', done:'已完成' };
+
+let cases = [];
+let page = 'cases';
+let editId = null;
+let detailId = null;
+let detailTab = 'info';
+let searchQ = '';
+let fStatus = 'all';
+let fLawyer = 'all';
+let fType = 'all';
+let todoFilter = 'pending';
+let _fTodos = [];
+let _fCourts = [];
+
+function load() {
+  try { const d = localStorage.getItem(SK); return d ? JSON.parse(d) : []; }
+  catch(e) { return []; }
+}
+function save() {
+  try { localStorage.setItem(SK, JSON.stringify(cases)); } catch(e) {}
+}
+function genId() { return 'c' + Date.now() + Math.random().toString(36).slice(2,6); }
+function fmt(n) { return Number(n||0).toLocaleString('zh-TW'); }
+function calcDays(d) {
+  if (!d) return null;
+  const a = new Date(d), b = new Date();
+  a.setHours(0,0,0,0); b.setHours(0,0,0,0);
+  return Math.round((a - b) / 864e5);
+}
+function dayLabel(days) {
+  if (days < 0) return { cls:'days-past', t:`${Math.abs(days)}天前` };
+  if (days === 0) return { cls:'days-today', t:'今天' };
+  if (days <= 7) return { cls:'days-soon', t:`${days}天後` };
+  return { cls:'days-normal', t:`${days}天後` };
+}
+function getLawyers() { return [...new Set(cases.map(c=>c.lawyer).filter(Boolean))]; }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function switchPage(p) {
+  page = p;
+  ['cases','todos','courts'].forEach((x,i) => {
+    const nt = document.getElementById('nt'+i);
+    const bn = document.getElementById('bn'+i);
+    if (nt) nt.className = 'nav-tab' + (x===p?' active':'');
+    if (bn) bn.className = 'bnav-btn' + (x===p?' active':'');
+  });
+  render();
+}
+
+function render() {
+  const m = document.getElementById('main');
+  if (page==='cases') m.innerHTML = renderCases();
+  else if (page==='todos') m.innerHTML = renderTodos();
+  else if (page==='courts') m.innerHTML = renderCourts();
+}
+
+function getStats() {
+  return {
+    total: cases.length,
+    active: cases.filter(c=>c.status==='active'||c.status==='urgent').length,
+    col: cases.reduce((s,c)=>s+(+c.feeCollected||0),0),
+    uncol: cases.reduce((s,c)=>s+(+c.feeUncollected||0),0),
+    adv: cases.reduce((s,c)=>s+(+c.advance||0),0),
+    pt: cases.reduce((s,c)=>s+(c.todos||[]).filter(t=>!t.done).length,0),
+  };
+}
+
+function getFiltered() {
+  return cases.filter(c => {
+    const q = searchQ.toLowerCase();
+    const mq = !q || [c.caseNo,c.client,c.fileNo,c.number,c.lawyer,c.caseType].some(x=>(x||'').toLowerCase().includes(q));
+    return mq && (fStatus==='all'||c.status===fStatus) && (fLawyer==='all'||c.lawyer===fLawyer) && (fType==='all'||c.caseType===fType);
+  });
+}
+
+function renderCases() {
+  const s = getStats();
+  const up = getUpcoming();
+  const filtered = getFiltered();
+  const lawyers = getLawyers();
+  return `
+  <div class="page-head">
+    <div class="page-head-left">
+      <h2>案件清單</h2>
+      <p>${s.total} 件案件・${s.active} 件進行中・${s.pt} 項待辦未完成</p>
+    </div>
+    <div class="page-head-right">
+      <button class="btn sm" onclick="exportCSV()">匯出 CSV</button>
+      <button class="btn primary sm" onclick="openForm(null)">＋ 新增案件</button>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-label">總案件數</div><div class="stat-val">${s.total}</div></div>
+    <div class="stat"><div class="stat-label">律師費已收</div><div class="stat-val green">$${fmt(s.col)}</div></div>
+    <div class="stat"><div class="stat-label">律師費未收</div><div class="stat-val amber">$${fmt(s.uncol)}</div></div>
+    <div class="stat"><div class="stat-label">代墊款項</div><div class="stat-val red">$${fmt(s.adv)}</div></div>
+    <div class="stat"><div class="stat-label">待辦未完成</div><div class="stat-val blue">${s.pt}</div></div>
+  </div>
+  ${up.length ? `<div class="alert"><strong>近14天開庭提醒：</strong>${up.map(x=>`${esc(x.c.client)}（${x.d}，${x.days===0?'今天':x.days+'天後'}）`).join('、')}</div>` : ''}
+  <div class="toolbar">
+    <input placeholder="搜尋案號、當事人、律師..." value="${esc(searchQ)}" oninput="searchQ=this.value;render()">
+    <select onchange="fStatus=this.value;render()">
+      <option value="all">全部狀態</option>
+      <option value="active" ${fStatus==='active'?'selected':''}>進行中</option>
+      <option value="urgent" ${fStatus==='urgent'?'selected':''}>緊急</option>
+      <option value="closed" ${fStatus==='closed'?'selected':''}>結案</option>
+    </select>
+    <select onchange="fType=this.value;render()">
+      <option value="all">全部類型</option>
+      ${CASE_TYPES.map(t=>`<option value="${t}" ${fType===t?'selected':''}>${t}</option>`).join('')}
+    </select>
+    ${lawyers.length ? `<select onchange="fLawyer=this.value;render()"><option value="all">全部律師</option>${lawyers.map(l=>`<option value="${esc(l)}" ${fLawyer===l?'selected':''}>${esc(l)}</option>`).join('')}</select>` : ''}
+  </div>
+  ${filtered.length===0 ? `<div class="empty"><div class="eicon">📂</div>尚無符合條件的案件</div>` : ''}
+  <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th style="width:110px">案件編號</th><th style="width:85px">卷號</th><th style="width:105px">案號</th>
+        <th style="width:55px">股別</th><th style="width:92px">當事人</th><th style="width:80px">律師</th>
+        <th style="width:65px">類型</th><th style="width:95px">已收款</th><th style="width:95px">未收款</th>
+        <th style="width:85px">代墊</th><th style="width:62px">狀態</th><th style="width:105px">操作</th>
+      </tr></thead>
+      <tbody>${filtered.map(c=>`<tr>
+        <td style="font-weight:500;font-family:var(--serif)">${esc(c.caseNo)||'—'}</td>
+        <td>${esc(c.fileNo)||'—'}</td><td>${esc(c.number)||'—'}</td><td>${esc(c.division)||'—'}</td>
+        <td><a href="#" style="color:var(--accent);text-decoration:none;font-weight:500" onclick="openDetail('${c.id}');return false">${esc(c.client)||'—'}</a></td>
+        <td>${esc(c.lawyer)||'—'}</td>
+        <td>${c.caseType?`<span class="badge type">${esc(c.caseType)}</span>`:'—'}</td>
+        <td style="color:var(--green)">$${fmt(c.feeCollected)}</td>
+        <td style="color:var(--amber)">$${fmt(c.feeUncollected)}</td>
+        <td style="color:var(--red)">$${fmt(c.advance)}</td>
+        <td><span class="badge ${c.status||'active'}">${STATUS_LABELS[c.status||'active']}</span></td>
+        <td><div class="act-row">
+          <button class="abtn" onclick="openDetail('${c.id}')">詳情</button>
+          <button class="abtn" onclick="openForm('${c.id}')">編輯</button>
+          <button class="abtn danger" onclick="delCase('${c.id}')">刪除</button>
+        </div></td>
+      </tr>`).join('')}</tbody>
+    </table>
+  </div>
+  <div class="card-list">
+    ${filtered.map(c=>`<div class="case-card">
+      <div class="card-top">
+        <div>
+          <div class="card-name">${esc(c.client)||'未命名'}</div>
+          <div class="card-meta">${[c.caseNo,c.number,c.lawyer].filter(Boolean).map(esc).join('・')}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+          <span class="badge ${c.status||'active'}">${STATUS_LABELS[c.status||'active']}</span>
+          ${c.caseType?`<span class="badge type">${esc(c.caseType)}</span>`:''}
+        </div>
+      </div>
+      <div class="card-fees">
+        <div class="fee"><span class="fee-label">已收款</span><span style="color:var(--green);font-weight:500">$${fmt(c.feeCollected)}</span></div>
+        <div class="fee"><span class="fee-label">未收款</span><span style="color:var(--amber);font-weight:500">$${fmt(c.feeUncollected)}</span></div>
+        <div class="fee"><span class="fee-label">代墊</span><span style="color:var(--red);font-weight:500">$${fmt(c.advance)}</span></div>
+      </div>
+      ${(c.courtDates||[]).length?`<div style="font-size:0.78rem;color:var(--text3);margin-bottom:6px">開庭：${(c.courtDates||[]).sort().slice(0,2).map(esc).join('、')}</div>`:''}
+      <div class="card-actions">
+        <button class="abtn" onclick="openDetail('${c.id}')">詳情</button>
+        <button class="abtn" onclick="openForm('${c.id}')">編輯</button>
+        <button class="abtn danger" onclick="delCase('${c.id}')">刪除</button>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+function getUpcoming() {
+  const r = [];
+  cases.forEach(c => (c.courtDates||[]).forEach(d => {
+    const days = calcDays(d);
+    if (days !== null && days >= 0 && days <= 14) r.push({c,d,days});
+  }));
+  return r.sort((a,b)=>a.days-b.days);
+}
+
+function renderTodos() {
+  const lawyers = getLawyers();
+  let cList = cases.filter(c => (fStatus==='all'||c.status===fStatus) && (fLawyer==='all'||c.lawyer===fLawyer) && (fType==='all'||c.caseType===fType));
+  const withTodos = cList.filter(c => {
+    const td = c.todos||[];
+    if (todoFilter==='pending') return td.some(t=>!t.done);
+    if (todoFilter==='done') return td.some(t=>t.done);
+    return td.length > 0;
+  });
+  const tp = cases.reduce((s,c)=>s+(c.todos||[]).filter(t=>!t.done).length,0);
+  const td2 = cases.reduce((s,c)=>s+(c.todos||[]).filter(t=>t.done).length,0);
+  return `
+  <div class="page-head">
+    <div class="page-head-left"><h2>待辦總覽</h2><p>未完成 ${tp} 項・已完成 ${td2} 項</p></div>
+    <div class="page-head-right"><button class="btn primary sm" onclick="openForm(null)">＋ 新增案件</button></div>
+  </div>
+  <div class="toolbar">
+    <select onchange="fStatus=this.value;render()">
+      <option value="all">全部狀態</option>
+      <option value="active" ${fStatus==='active'?'selected':''}>進行中</option>
+      <option value="urgent" ${fStatus==='urgent'?'selected':''}>緊急</option>
+      <option value="closed" ${fStatus==='closed'?'selected':''}>結案</option>
+    </select>
+    <select onchange="fType=this.value;render()">
+      <option value="all">全部類型</option>
+      ${CASE_TYPES.map(t=>`<option value="${t}" ${fType===t?'selected':''}>${t}</option>`).join('')}
+    </select>
+    ${lawyers.length?`<select onchange="fLawyer=this.value;render()"><option value="all">全部律師</option>${lawyers.map(l=>`<option value="${esc(l)}" ${fLawyer===l?'selected':''}>${esc(l)}</option>`).join('')}</select>`:''}
+  </div>
+  <div class="chips">
+    <button class="chip ${todoFilter==='pending'?'active':''}" onclick="todoFilter='pending';render()">未完成</button>
+    <button class="chip ${todoFilter==='done'?'active':''}" onclick="todoFilter='done';render()">已完成</button>
+    <button class="chip ${todoFilter==='all'?'active':''}" onclick="todoFilter='all';render()">全部</button>
+  </div>
+  ${withTodos.length===0?`<div class="empty"><div class="eicon">✅</div>目前沒有待辦事項</div>`:''}
+  ${withTodos.map(c=>{
+    const todos = (c.todos||[]).filter(t => todoFilter==='all'?true:todoFilter==='pending'?!t.done:t.done);
+    return `<div class="todo-group">
+      <div class="todo-group-header">
+        <div>
+          <span class="todo-group-name" onclick="openDetail('${c.id}')">${esc(c.client)||'未命名'}</span>
+          <span style="margin-left:8px;font-size:0.75rem;color:var(--text3)">${esc(c.caseNo)||''} ${c.caseType?'・'+esc(c.caseType):''} ${c.lawyer?'・'+esc(c.lawyer):''}</span>
+        </div>
+        <span class="badge ${c.status||'active'}">${STATUS_LABELS[c.status||'active']}</span>
+      </div>
+      ${todos.map(t=>`<div class="todo-item-row">
+        <input type="checkbox" ${t.done?'checked':''} onchange="toggleTodoG('${c.id}',${(c.todos||[]).indexOf(t)})">
+        <span class="${t.done?'done-text':''}">${esc(t.text)}</span>
+      </div>`).join('')}
+    </div>`;
+  }).join('')}`;
+}
+
+function renderCourts() {
+  const lawyers = getLawyers();
+  const all = [];
+  cases.forEach(c => {
+    if (fLawyer!=='all' && c.lawyer!==fLawyer) return;
+    if (fType!=='all' && c.caseType!==fType) return;
+    (c.courtDates||[]).forEach(d => { const days = calcDays(d); if (days!==null) all.push({c,d,days}); });
+  });
+  all.sort((a,b)=>a.days-b.days);
+  const upcoming = all.filter(x=>x.days>=0);
+  const past = all.filter(x=>x.days<0);
+  function renderList(list) {
+    if (!list.length) return `<div style="font-size:0.82rem;color:var(--text3);padding:0.5rem 0">無資料</div>`;
+    return list.map(x=>{const{cls,t}=dayLabel(x.days);return`
+    <div class="court-row">
+      <span class="days-pill ${cls}">${t}</span>
+      <strong>${x.d}</strong>
+      <a href="#" style="color:var(--accent);text-decoration:none" onclick="openDetail('${x.c.id}');return false">${esc(x.c.client)||'—'}</a>
+      ${x.c.caseType?`<span class="badge type">${esc(x.c.caseType)}</span>`:''}
+      <span style="color:var(--text3);font-size:0.78rem;margin-left:auto">${esc(x.c.lawyer)||''}</span>
+    </div>`;}).join('');
+  }
+  return `
+  <div class="page-head">
+    <div class="page-head-left"><h2>開庭行事曆</h2><p>即將開庭 ${upcoming.length} 場・已過 ${past.length} 場</p></div>
+    <div class="page-head-right"><button class="btn primary sm" onclick="openForm(null)">＋ 新增案件</button></div>
+  </div>
+  <div class="toolbar">
+    <select onchange="fType=this.value;render()">
+      <option value="all">全部類型</option>
+      ${CASE_TYPES.map(t=>`<option value="${t}" ${fType===t?'selected':''}>${t}</option>`).join('')}
+    </select>
+    ${lawyers.length?`<select onchange="fLawyer=this.value;render()"><option value="all">全部律師</option>${lawyers.map(l=>`<option value="${esc(l)}" ${fLawyer===l?'selected':''}>${esc(l)}</option>`).join('')}</select>`:''}
+  </div>
+  <div class="court-section"><h3>即將開庭</h3>${renderList(upcoming)}</div>
+  <div class="court-section"><h3>已過庭日</h3>${renderList(past)}</div>`;
+}
+
+/* ── Form ── */
+function openForm(id) {
+  editId = id;
+  const c = id ? cases.find(x=>x.id===id) : {};
+  _fTodos = JSON.parse(JSON.stringify(c.todos||[]));
+  _fCourts = JSON.parse(JSON.stringify(c.courtDates||[]));
+  showModal(renderForm());
+}
+
+function renderForm() {
+  const c = editId ? cases.find(x=>x.id===editId) : {};
+  return `
+  <div class="modal-head">
+    <h3>${editId?'編輯案件':'新增案件'}</h3>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="form-grid">
+      <div class="field"><label>事務所案件編號</label><input id="f_caseNo" value="${esc(c.caseNo||'')}"></div>
+      <div class="field"><label>卷號</label><input id="f_fileNo" value="${esc(c.fileNo||'')}"></div>
+      <div class="field"><label>案號</label><input id="f_number" value="${esc(c.number||'')}"></div>
+      <div class="field"><label>股別</label><input id="f_division" value="${esc(c.division||'')}"></div>
+      <div class="field"><label>案件類型</label><select id="f_type">
+        <option value="">請選擇</option>
+        ${CASE_TYPES.map(t=>`<option value="${t}" ${c.caseType===t?'selected':''}>${t}</option>`).join('')}
+      </select></div>
+      <div class="field"><label>狀態</label><select id="f_status">
+        <option value="active" ${(c.status||'active')==='active'?'selected':''}>進行中</option>
+        <option value="urgent" ${c.status==='urgent'?'selected':''}>緊急</option>
+        <option value="closed" ${c.status==='closed'?'selected':''}>結案</option>
+      </select></div>
+      <div class="field"><label>當事人姓名</label><input id="f_client" value="${esc(c.client||'')}"></div>
+      <div class="field"><label>連絡電話</label><input id="f_phone" type="tel" value="${esc(c.phone||'')}"></div>
+      <div class="field"><label>負責律師</label><input id="f_lawyer" value="${esc(c.lawyer||'')}" list="ll-lawyers"><datalist id="ll-lawyers">${getLawyers().map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div>
+      <div class="field"><label>律師費已收款（NT$）</label><input id="f_col" type="number" inputmode="numeric" value="${c.feeCollected||''}"></div>
+      <div class="field"><label>律師費未收款（NT$）</label><input id="f_uncol" type="number" inputmode="numeric" value="${c.feeUncollected||''}"></div>
+      <div class="field"><label>代墊款項（NT$）</label><input id="f_adv" type="number" inputmode="numeric" value="${c.advance||''}"></div>
+      <div class="field span2"><label>備註</label><textarea id="f_note">${esc(c.note||'')}</textarea></div>
+    </div>
+    <div class="sep">開庭日期</div>
+    <ul class="list-rows" id="court-list">
+      ${_fCourts.map((d,i)=>`<li class="list-row"><span class="tag">${d}</span><button class="abtn" onclick="rmCourt(${i})">移除</button></li>`).join('')}
+    </ul>
+    <div class="add-row" style="margin-top:8px">
+      <input id="ci" type="date">
+      <button class="btn sm" onclick="addCourt()">新增</button>
+    </div>
+    <div class="sep">待辦事項</div>
+    <ul class="list-rows" id="todo-list">
+      ${_fTodos.map((t,i)=>`<li class="list-row">
+        <input type="checkbox" ${t.done?'checked':''} onchange="toggleFT(${i})" style="accent-color:var(--accent)">
+        <span style="flex:1;${t.done?'text-decoration:line-through;color:var(--text3)':''}">${esc(t.text)}</span>
+        <button class="abtn danger" onclick="rmFT(${i})">✕</button>
+      </li>`).join('')}
+    </ul>
+    <div class="add-row">
+      <input id="ti" placeholder="新增待辦事項...">
+      <button class="btn sm" onclick="addFT()">新增</button>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal()">取消</button>
+      <button class="btn primary" onclick="saveCase()">儲存案件</button>
+    </div>
+  </div>`;
+}
+
+/* ── Detail ── */
+function openDetail(id) { detailId = id; detailTab = 'info'; showModal(renderDetail()); }
+
+function renderDetail() {
+  const c = cases.find(x=>x.id===detailId);
+  if (!c) { closeModal(); return ''; }
+  const courts = (c.courtDates||[]).slice().sort();
+  const todos = c.todos||[];
+  return `
+  <div class="modal-head">
+    <h3 style="font-family:var(--serif)">${esc(c.client)||'案件詳情'}</h3>
+    <div style="display:flex;gap:6px;align-items:center">
+      <button class="btn sm" onclick="closeModal();openForm('${c.id}')">編輯</button>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+  </div>
+  <div class="modal-body">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem">
+      <span class="badge ${c.status||'active'}">${STATUS_LABELS[c.status||'active']}</span>
+      ${c.caseType?`<span class="badge type">${esc(c.caseType)}</span>`:''}
+    </div>
+    <div class="dtabs">
+      <button class="dtab ${detailTab==='info'?'active':''}" onclick="detailTab='info';document.getElementById('modal-root').innerHTML=renderDetailWrap()">基本資訊</button>
+      <button class="dtab ${detailTab==='fee'?'active':''}" onclick="detailTab='fee';document.getElementById('modal-root').innerHTML=renderDetailWrap()">費用</button>
+      <button class="dtab ${detailTab==='court'?'active':''}" onclick="detailTab='court';document.getElementById('modal-root').innerHTML=renderDetailWrap()">開庭日期</button>
+      <button class="dtab ${detailTab==='task'?'active':''}" onclick="detailTab='task';document.getElementById('modal-root').innerHTML=renderDetailWrap()">待辦事項</button>
+    </div>
+    ${detailTab==='info'?[
+      ['事務所案件編號',c.caseNo],['卷號',c.fileNo],['案號',c.number],['股別',c.division],
+      ['案件類型',c.caseType],['當事人姓名',c.client],['連絡電話',c.phone],['負責律師',c.lawyer],['備註',c.note]
+    ].filter(([,v])=>v).map(([l,v])=>`<div class="drow"><div class="dlbl">${l}</div><div class="dval">${esc(v)}</div></div>`).join(''):''}
+    ${detailTab==='fee'?[
+      ['律師費已收款','$'+fmt(c.feeCollected),'green'],
+      ['律師費未收款','$'+fmt(c.feeUncollected),'amber'],
+      ['代墊款項','$'+fmt(c.advance),'red'],
+      ['費用合計','$'+fmt((+c.feeCollected||0)+(+c.feeUncollected||0)+(+c.advance||0)),'']
+    ].map(([l,v,cl])=>`<div class="drow"><div class="dlbl">${l}</div><div class="dval" style="${cl?'color:var(--'+cl+')'::''}">${v}</div></div>`).join(''):''}
+    ${detailTab==='court'?(courts.length===0?'<div class="empty" style="padding:1.5rem">尚無開庭日期</div>':
+      courts.map(d=>{const days=calcDays(d);const{cls,t}=dayLabel(days);return`<div class="court-row"><span class="tag">${d}</span><span class="days-pill ${cls}">${t}</span></div>`;}).join('')):''}
+    ${detailTab==='task'?(todos.length===0?'<div class="empty" style="padding:1.5rem">尚無待辦事項</div>':
+      todos.map((t,i)=>`<div class="todo-item-row">
+        <input type="checkbox" ${t.done?'checked':''} style="accent-color:var(--accent)" onchange="toggleDT('${c.id}',${i})">
+        <span class="${t.done?'done-text':''}">${esc(t.text)}</span>
+      </div>`).join('')):''}
+  </div>`;
+}
+
+function renderDetailWrap() {
+  return `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal">${renderDetail()}</div></div>`;
+}
+
+/* ── Modal helpers ── */
+function showModal(html) {
+  document.getElementById('modal-root').innerHTML = `<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`;
+}
+function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
+
+/* ── Form helpers ── */
+function addFT() {
+  const el = document.getElementById('ti');
+  if (!el||!el.value.trim()) return;
+  _fTodos.push({text:el.value.trim(),done:false});
+  el.value = '';
+  refreshFT();
+}
+function rmFT(i) { _fTodos.splice(i,1); refreshFT(); }
+function toggleFT(i) { _fTodos[i].done = !_fTodos[i].done; refreshFT(); }
+function refreshFT() {
+  const ul = document.getElementById('todo-list');
+  if (!ul) return;
+  ul.innerHTML = _fTodos.map((t,i)=>`<li class="list-row">
+    <input type="checkbox" ${t.done?'checked':''} onchange="toggleFT(${i})" style="accent-color:var(--accent)">
+    <span style="flex:1;${t.done?'text-decoration:line-through;color:var(--text3)':''}">${esc(t.text)}</span>
+    <button class="abtn danger" onclick="rmFT(${i})">✕</button>
+  </li>`).join('');
+}
+function addCourt() {
+  const el = document.getElementById('ci');
+  if (!el||!el.value) return;
+  if (!_fCourts.includes(el.value)) _fCourts.push(el.value);
+  el.value = '';
+  refreshFC();
+}
+function rmCourt(i) { _fCourts.splice(i,1); refreshFC(); }
+function refreshFC() {
+  const ul = document.getElementById('court-list');
+  if (!ul) return;
+  ul.innerHTML = _fCourts.map((d,i)=>`<li class="list-row"><span class="tag">${d}</span><button class="abtn" onclick="rmCourt(${i})">移除</button></li>`).join('');
+}
+
+function saveCase() {
+  const g = id => document.getElementById(id)?.value||'';
+  const data = {
+    caseNo:g('f_caseNo'), fileNo:g('f_fileNo'), number:g('f_number'), division:g('f_division'),
+    caseType:g('f_type'), client:g('f_client'), phone:g('f_phone'), lawyer:g('f_lawyer'),
+    feeCollected:g('f_col'), feeUncollected:g('f_uncol'), advance:g('f_adv'),
+    status:g('f_status'), note:g('f_note'), todos:_fTodos, courtDates:_fCourts
+  };
+  if (editId) { const i = cases.findIndex(x=>x.id===editId); if(i>=0) cases[i]={...cases[i],...data}; }
+  else cases.unshift({id:genId(),...data});
+  save(); closeModal(); render();
+}
+
+function toggleTodoG(cid, idx) {
+  const c = cases.find(x=>x.id===cid);
+  if (c&&c.todos&&c.todos[idx]!==undefined) c.todos[idx].done = !c.todos[idx].done;
+  save(); render();
+}
+function toggleDT(cid, idx) {
+  const c = cases.find(x=>x.id===cid);
+  if (c&&c.todos&&c.todos[idx]!==undefined) c.todos[idx].done = !c.todos[idx].done;
+  save();
+  document.getElementById('modal-root').innerHTML = renderDetailWrap();
+}
+
+function delCase(id) {
+  if (!confirm('確定要刪除此案件？此操作無法復原。')) return;
+  cases = cases.filter(x=>x.id!==id);
+  save(); render();
+}
+
+function exportCSV() {
+  const h = ['事務所案件編號','卷號','案號','股別','案件類型','當事人姓名','連絡電話','負責律師','律師費已收款','律師費未收款','代墊款項','狀態','備註','開庭日期','待辦事項'];
+  const rows = cases.map(c=>[c.caseNo,c.fileNo,c.number,c.division,c.caseType,c.client,c.phone,c.lawyer,c.feeCollected,c.feeUncollected,c.advance,STATUS_LABELS[c.status||'active'],c.note,(c.courtDates||[]).join('/'),(c.todos||[]).map(t=>(t.done?'[完成]':'')+t.text).join('/')].map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(','));
+  const csv = '\uFEFF' + [h.join(','),...rows].join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download = '案件清單.csv';
+  a.click();
+}
+
+/* ── Keyboard ── */
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
+
+/* ── Init ── */
+cases = load();
+render();
+</script>
+</body>
+</html>
